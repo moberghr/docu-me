@@ -1,7 +1,5 @@
 ---
 description: Moberg house .NET standards (from moberghr/app-templates), scoped to DocuMe's CLI + library shape
-globs: ["src/**", "tests/**", "*.slnx", "Directory.*.props", "global.json", ".editorconfig"]
-alwaysApply: false
 ---
 
 # Moberg house .NET standards — DocuMe alignment
@@ -32,9 +30,9 @@ rest out of scope, so the loop aligns without dragging in web/DB machinery.
   NU190x codes kept as warnings. Rule severities and intentional relaxations live in `.editorconfig`
   (root rules + per-project test globs).
 - **Pinned toolchain** — `global.json` pins the SDK (already: `10.0.100`, `rollForward latestFeature`)
-  and, once on xUnit v3, the Microsoft Testing Platform test runner.
+  and the Microsoft Testing Platform test runner.
 - **Test stack** — xUnit **v3 on the Microsoft Testing Platform** + Shouldly (+ NSubstitute for fakes,
-  which DocuMe already uses). Golden-file assertions for the converter stay as planned (`PLAN.md` §7).
+  referenced but not yet used by any test). Golden-file assertions for the converter stay as planned (`PLAN.md` §7).
 - **No MediatR** — if an in-process mediator / job / pub-sub is ever needed, use `Moberg.Warp.*`
   (`IRequest`/`IRequestHandler`/`IMediator`), never the MediatR package (app-templates §0.2). DocuMe
   is command-driven via System.CommandLine today, so no mediator is required yet.
@@ -51,22 +49,9 @@ ASP.NET Core hosting, `.NET Aspire`, EF Core + Npgsql + snake_case, PostgreSQL, 
 hybrid RBAC / 2FA, RFC 7807 `ProblemDetails` HTTP envelopes, React/Vite/Tailwind web app, Expo mobile
 app. Ignore the app-templates rules covering these (their §1 security, §5 data-layer, §7 infrastructure).
 
-## Alignment checklist (loop work — "standards hardening", handed to the build loop)
+## Alignment status
 
-Current M0 scaffold vs. the house baseline. Do this as verified MTK slices; keep the build green.
-
-- [ ] **CPM** — add `Directory.Packages.props` (`ManagePackageVersionsCentrally=true`); move every
-      version off the inline `PackageReference Version=` attrs in `src/DocuMe.Core/DocuMe.Core.csproj`,
-      `src/DocuMe.Cli/*.csproj`, and `tests/DocuMe.Core.Tests/*.csproj` into `<PackageVersion>` entries.
-- [ ] **Analyzers** — add the four analyzers to `Directory.Build.props` (`PrivateAssets="all"`) and set
-      `AnalysisLevel=latest-recommended`, `EnforceCodeStyleInBuild=true`, `NuGetAuditMode=all`
-      (+ `WarningsNotAsErrors=$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904`). `TreatWarningsAsErrors`
-      is already on — expect a fix cascade; resolve rules, don't blanket-suppress. Add `.editorconfig`
-      with the house severities and test-glob relaxations.
-- [ ] **xUnit v3 on MTP** — migrate `tests/DocuMe.Core.Tests` from xUnit v2 (`xunit` 2.9.3 +
-      `Microsoft.NET.Test.Sdk` + `xunit.runner.visualstudio`) to `xunit.v3` on the Microsoft Testing
-      Platform; pin the runner in `global.json`; keep Shouldly + NSubstitute; keep all 12 tests green.
-
-Confirm exact analyzer/xUnit versions against app-templates
-`fullstack-app/backend-server/Directory.Packages.props` at build time (they pin to the current Warp repo
-set); do not hardcode versions from this doc — treat them as the shape, not the source of truth.
+The "standards hardening" work is done: Central Package Management, the four analyzer packs with
+warnings-as-errors and `.editorconfig` severities, and xUnit v3 on the Microsoft Testing Platform are all
+in the tree. `Directory.Build.props`, `Directory.Packages.props` and `global.json` are the source of truth
+for versions, and `tests/DocuMe.Core.Tests/Build/` guards the settings. Keep them that way.
