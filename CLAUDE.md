@@ -22,7 +22,7 @@ With the MTK plugin: `/mtk fix <description>` for fixes of 1-3 files, `/mtk <fea
 - Without `npm ci` the mermaid renderer tests are skipped, not failed, so the run is green while testing less.
 - Warnings are errors, with StyleCop, Roslynator, Sonar and Meziantou. Fix the finding; do not silence the rule.
 - Package versions live in `Directory.Packages.props` only. `NuGet.config` clears all feeds except nuget.org.
-- CI (`.github/workflows/ci.yml`) runs on pushes and pull requests to `main`. Merging publishes nothing.
+- CI (`.github/workflows/ci.yml`) runs on pushes and pull requests to `main`. Merging releases no package, but GitHub Pages serves `docs/` from `main`, so anything merged there is on the public website.
 
 ## Tests read the prose
 
